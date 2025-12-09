@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pensamentos Digitais | Funcional</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            padding: 40px; 
+            background: #0a0a2a; 
+            color: white; 
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+        }
+        h1 { 
+            color: #6ee7ff; 
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        .subtitle { 
+            color: #aaccff; 
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        #canvas { 
+            border: 3px solid #6ee7ff;
+            border-radius: 10px;
+            margin: 20px auto;
+            display: block;
+            background: black;
+            cursor: crosshair;
+        }
+        .controls {
+            margin: 20px;
+        }
+        button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 0 10px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #7c3aed;
+        }
+        #reflexao {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 25px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            border-left: 5px solid #c084fc;
+            text-align: left;
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px;
+            font-size: 18px;
+        }
+        .stat {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧠 Pensamentos Digitais</h1>
+    <p class="subtitle">Obra-Ensaio sobre Ciberpercepção</p>
+    
+    <p><strong>Clique no quadro preto abaixo para gerar pensamentos</strong></p>
+    
+    <canvas id="canvas" width="800" height="400"></canvas>
+    
+    <div class="stats">
+        <div class="stat">Cliques: <span id="clicks">0</span></div>
+        <div class="stat">ID: <span id="seed">0000</span></div>
+    </div>
+    
+    <div class="controls">
+        <button onclick="limparTudo()">🧹 Limpar</button>
+        <button onclick="alternarAuto()">🤖 Auto</button>
+        <button onclick="salvarImagem()">💾 Salvar</button>
+    </div>
+    
+    <div id="reflexao">
+        <h3 style="color: #6ee7ff;">Clique no quadro acima para começar...</h3>
+        <p>Esta obra explora a tensão entre aleatoriedade algorítmica e intencionalidade humana.</p>
+    </div>
+    
+    <script>
+        // ========== CONFIGURAÇÃO INICIAL ==========
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let clicks = 0;
+        let seed = 0;
+        let modoAuto = false;
+        let intervaloAuto;
+        
+        // ========== BANCO DE REFLEXÕES FILOSÓFICAS ==========
+        // AGORA COM ESTRUTURA CORRETA
+        const reflexoes = [
+            "Este pensamento visual foi gerado por um algoritmo pseudo-aleatório. A 'aleatoriedade' digital é uma ilusão matemática baseada em seeds numéricas.",
+            "As cores não são aleatórias. Seguem esquemas harmônicos pré-definidos: cores complementares, análogas e triádicas. A beleza algorítmica é produto de regras estéticas codificadas.",
+            "Seu clique introduziu intencionalidade humana neste sistema determinístico. A agência está em suas mãos - você decidiu quando e onde clicar.",
+            "Nada aqui é verdadeiramente novo, apenas recombinado. Círculos, quadrados, triângulos - elementos básicos recombinados. Toda criação digital é fundamentalmente recombinatória.",
+            "O código não sabe que está criando 'arte'. Não há intenção estética, apenas execução de funções. O significado emerge exclusivamente na sua percepção.",
+            "Esta forma parece única, mas é completamente reproduzível. Mesma seed = mesma obra, pixel por pixel. A originalidade digital é paradoxal.",
+            "Cada parâmetro visual é um número transformado em percepção. Posição (x,y), cor (RGB), tamanho (raio). Estamos vendo matemática pura executada como estética.",
+            "Este pensamento existia em potencial no espaço de possibilidades do algoritmo. Seu clique o atualizou da potencialidade para a existência. Criação como atualização."
+        ];
+        
+        console.log("📚 Banco de reflexões carregado:", reflexoes.length, "reflexões disponíveis");
+        
+        // ========== FUNÇÃO DE RANDOM CONTROLADO ==========
+        function randomControlado(min = 0, max = 1) {
+            // Usa a seed para gerar número "aleatório" determinístico
+            const x = Math.sin(seed + clicks) * 10000;
+            return min + (x - Math.floor(x)) * (max - min);
+        }
+        
+        // ========== INICIALIZAR CANVAS ==========
+        function inicializarCanvas() {
+            // Fundo inicial
+            ctx.fillStyle = '#000011';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Texto inicial
+            ctx.fillStyle = '#6ee7ff';
+            ctx.font = 'bold 32px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('CLIQUE AQUI PARA CRIAR', canvas.width/2, canvas.height/2);
+            
+            ctx.fillStyle = '#aaccff';
+            ctx.font = '20px Arial';
+            ctx.fillText('Cada clique é único', canvas.width/2, canvas.height/2 + 40);
+            
+            console.log("✅ Canvas inicializado");
+        }
+        
+        // ========== EVENTO DE CLIQUE ==========
+        canvas.addEventListener('click', function(event) {
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            console.log(`🎯 Clique em: (${x}, ${y})`);
+            processarClique(x, y);
+        });
+        
+        // ========== PROCESSAR CLIQUE ==========
+        function processarClique(x, y) {
+            clicks++;
+            // Gerar seed baseada na posição e número de cliques
+            seed = Math.floor((x * 100 + y * 10 + clicks * 1000) % 10000);
+            
+            console.log(`📊 Clique ${clicks}, Seed: ${seed}`);
+            
+            // Atualizar estatísticas
+            document.getElementById('clicks').textContent = clicks;
+            document.getElementById('seed').textContent = seed.toString().padStart(4, '0');
+            
+            // Gerar visual
+            gerarVisual(x, y);
+            
+            // Gerar reflexão
+            gerarReflexao();
+        }
+        
+        // ========== GERAR VISUAL ==========
+        function gerarVisual(x, y) {
+            // Fundo com transparência para acumular
+            ctx.fillStyle = 'rgba(0, 0, 17, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Paleta de cores baseada na seed
+            const hue = randomControlado(0, 360);
+            const cores = [
+                `hsl(${hue}, 80%, 70%)`,
+                `hsl(${(hue + 120) % 360}, 70%, 65%)`,
+                `hsl(${(hue + 60) % 360}, 60%, 60%)`,
+                `hsl(${(hue + 180) % 360}, 50%, 55%)`
+            ];
+            
+            // Estilo baseado no número de cliques
+            const estilo = clicks % 4;
+            
+            ctx.save();
+            ctx.translate(x, y);
+            
+            switch(estilo) {
+                case 0: // Círculos concêntricos
+                    console.log("🎨 Desenhando círculos concêntricos");
+                    for (let i = 0; i < 5; i++) {
+                        const tamanho = 20 + i * 15;
+                        ctx.strokeStyle = cores[i % cores.length];
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, tamanho, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                    break;
+                    
+                case 1: // Estrela
+                    console.log("🎨 Desenhando estrela");
+                    ctx.fillStyle = cores[0];
+                    desenharEstrela(0, 0, 50, 25, 5);
+                    ctx.fill();
+                    break;
+                    
+                case 2: // Formas geométricas
+                    console.log("🎨 Desenhando polígono");
+                    const lados = 3 + (clicks % 5);
+                    ctx.fillStyle = cores[1];
+                    desenharPoligono(0, 0, 40, lados);
+                    ctx.fill();
+                    break;
+                    
+                case 3: // Sistema de partículas
+                    console.log("🎨 Desenhando partículas");
+                    for (let i = 0; i < 30; i++) {
+                        const angulo = randomControlado(0, Math.PI * 2);
+                        const distancia = randomControlado(0, 80);
+                        const px = Math.cos(angulo) * distancia;
+                        const py = Math.sin(angulo) * distancia;
+                        const tamanho = randomControlado(3, 8);
+                        
+                        ctx.fillStyle = cores[i % cores.length];
+                        ctx.beginPath();
+                        ctx.arc(px, py, tamanho, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    break;
+            }
+            
+            ctx.restore();
+            
+            // Efeitos especiais
+            ctx.strokeStyle = 'rgba(110, 231, 255, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, y, 25, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            // Partículas de luz
+            for (let i = 0; i < 10; i++) {
+                const px = x + randomControlado(-40, 40);
+                const py = y + randomControlado(-40, 40);
+                const tamanho = randomControlado(2, 6);
+                
+                ctx.fillStyle = `rgba(255, 255, 200, ${randomControlado(0.3, 0.8)})`;
+                ctx.beginPath();
+                ctx.arc(px, py, tamanho, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            console.log("✅ Visual gerado com sucesso");
+        }
+        
+        // ========== FUNÇÕES AUXILIARES DE DESENHO ==========
+        function desenharEstrela(cx, cy, raioExterno, raioInterno, pontas) {
+            ctx.beginPath();
+            for (let i = 0; i < pontas * 2; i++) {
+                const raio = i % 2 === 0 ? raioExterno : raioInterno;
+                const angulo = (Math.PI / pontas) * i;
+                const x = cx + Math.cos(angulo) * raio;
+                const y = cy + Math.sin(angulo) * raio;
+                
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+        }
+        
+        function desenharPoligono(cx, cy, raio, lados) {
+            ctx.beginPath();
+            for (let i = 0; i <= lados; i++) {
+                const angulo = (Math.PI * 2 / lados) * i;
+                const x = cx + Math.cos(angulo) * raio;
+                const y = cy + Math.sin(angulo) * raio;
+                
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+        }
+        
+        // ========== GERAR REFLEXÃO (CORRIGIDA) ==========
+        function gerarReflexao() {
+            console.log("💭 Gerando reflexão...");
+            console.log("Seed atual:", seed);
+            console.log("Número de reflexões disponíveis:", reflexoes.length);
+            
+            // CORREÇÃO: Garantir que o índice está dentro dos limites
+            let indice = Math.abs(seed) % reflexoes.length;
+            console.log("Índice calculado:", indice);
+            
+            // Verificar se a reflexão existe
+            if (indice >= 0 && indice < reflexoes.length) {
+                const reflexao = reflexoes[indice];
+                console.log("Reflexão selecionada:", reflexao.substring(0, 50) + "...");
+                
+                document.getElementById('reflexao').innerHTML = `
+                    <h3 style="color: #6ee7ff;">Reflexão #${clicks}</h3>
+                    <p>${reflexao}</p>
+                    <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <p style="color: #aaccff; font-size: 0.9em;">
+                            <strong>ID:</strong> ${seed} | 
+                            <strong>Cliques:</strong> ${clicks} | 
+                            <strong>Data:</strong> ${new Date().toLocaleTimeString('pt-BR')}
+                        </p>
+                        <p style="font-style: italic; color: #ffcc88; margin-top: 10px;">
+                            "Onde termina o algoritmo e começa a arte?"
+                        </p>
+                    </div>
+                `;
+                
+                console.log("✅ Reflexão exibida com sucesso");
+            } else {
+                console.error("❌ ERRO: Índice fora dos limites:", indice);
+                // Fallback: usar primeira reflexão
+                document.getElementById('reflexao').innerHTML = `
+                    <h3 style="color: #ff6b6b;">Reflexão #${clicks}</h3>
+                    <p>${reflexoes[0]}</p>
+                    <p><em>(Erro de índice corrigido automaticamente)</em></p>
+                `;
+            }
+        }
+        
+        // ========== FUNÇÕES DOS BOTÕES ==========
+        function limparTudo() {
+            console.log("🧹 Limpando tudo...");
+            clicks = 0;
+            seed = 0;
+            document.getElementById('clicks').textContent = '0';
+            document.getElementById('seed').textContent = '0000';
+            
+            inicializarCanvas();
+            
+            document.getElementById('reflexao').innerHTML = `
+                <h3 style="color: #6ee7ff;">Tela limpa</h3>
+                <p>Clique no quadro acima para gerar novos pensamentos visuais.</p>
+                <p><em>Cada clique combina algoritmo, estética e reflexão filosófica.</em></p>
+            `;
+            
+            // Parar modo auto se estiver ativo
+            if (modoAuto) {
+                alternarAuto();
+            }
+            
+            console.log("✅ Canvas limpo com sucesso");
+        }
+        
+        function alternarAuto() {
+            const btn = document.querySelector('button:nth-child(2)');
+            
+            if (!modoAuto) {
+                // Iniciar modo automático
+                modoAuto = true;
+                btn.textContent = '⏹️ Parar';
+                btn.style.background = '#dc2626';
+                
+                console.log("🤖 Iniciando modo automático...");
+                
+                intervaloAuto = setInterval(() => {
+                    const x = 100 + Math.random() * 600;
+                    const y = 100 + Math.random() * 200;
+                    console.log(`🤖 Clique automático em: (${x.toFixed(0)}, ${y.toFixed(0)})`);
+                    processarClique(x, y);
+                }, 2000);
+                
+            } else {
+                // Parar modo automático
+                modoAuto = false;
+                clearInterval(intervaloAuto);
+                btn.textContent = '🤖 Auto';
+                btn.style.background = '#4f46e5';
+                
+                console.log("⏹️ Modo automático parado");
+            }
+        }
+        
+        function salvarImagem() {
+            if (clicks === 0) {
+                alert("Gere pelo menos um pensamento antes de salvar!");
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.download = `pensamento-digital-${seed}-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            
+            // Feedback
+            setTimeout(() => {
+                alert(`Pensamento salvo como imagem!\nID: ${seed}`);
+            }, 100);
+            
+            console.log("💾 Imagem salva com sucesso");
+        }
+        
+        // ========== INICIALIZAR TUDO ==========
+        window.onload = function() {
+            console.log("=".repeat(50));
+            console.log("🚀 OBRA-ENSAIO INICIALIZADA");
+            console.log("=".repeat(50));
+            console.log("📐 Canvas pronto: ", canvas.width, "x", canvas.height);
+            console.log("📚 Reflexões carregadas: ", reflexoes.length);
+            console.log("🔧 Tudo funcionando. Clique no canvas para testar.");
+            console.log("=".repeat(50));
+            
+            inicializarCanvas();
+        };
+        
+        // Fallback: se não carregar automaticamente
+        setTimeout(() => {
+            if (ctx) {
+                console.log("🔄 Fallback: Canvas inicializado via timeout");
+                inicializarCanvas();
+            }
+        }, 1000);
+    </script>
+    
+    <div style="margin-top: 40px; color: #88aaff; font-size: 0.9em;">
+        <p>Obra-ensaio digital sobre Ciberpercepção • HTML5 Canvas • JavaScript Puro</p>
+        <p>Nenhuma biblioteca externa • Funciona offline • Totalmente funcional</p>
+    </div>
+</body>
+</html>
